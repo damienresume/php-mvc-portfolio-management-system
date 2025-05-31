@@ -1,93 +1,197 @@
-# PHP - MVC Portfolio
+# Docker LAMP Stack Setup
 
+This repository contains a Docker-based LAMP (Linux, Apache, MySQL, PHP) stack configuration.
 
+## Prerequisites
 
-## Getting started
+- Docker
+- Docker Compose
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
-
-```
-cd existing_repo
-git remote add origin https://gitlab.com/engineer-damien-lawson-codes/php-mvc-portfolio.git
-git branch -M main
-git push -uf origin main
+To install Docker and Docker Compose on Ubuntu/Pop!_OS:
+```bash
+sudo apt update
+sudo apt install docker.io docker-compose
+sudo usermod -aG docker $USER  # Add your user to docker group
+# Log out and log back in for group changes to take effect
 ```
 
-## Integrate with your tools
+## Stack Components
 
-- [ ] [Set up project integrations](https://gitlab.com/engineer-damien-lawson-codes/php-mvc-portfolio/-/settings/integrations)
+- PHP 8.3
+- Apache 2.4
+- MySQL 8.2
+- Latest Debian base image
 
-## Collaborate with your team
+## Project Structure
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+```
+.
+├── docker-compose.yml    # Docker Compose configuration
+├── Dockerfile           # PHP/Apache image configuration
+└── index.php           # Sample PHP file
+```
 
-## Test and Deploy
+## Configuration Files
 
-Use the built-in continuous integration in GitLab.
+### Dockerfile
+```dockerfile
+FROM php:8.3-apache
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    libpng-dev \
+    libjpeg-dev \
+    libfreetype6-dev \
+    libzip-dev \
+    zip \
+    unzip \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install -j$(nproc) gd zip
 
-***
+# Install PHP extensions
+RUN docker-php-ext-install mysqli pdo pdo_mysql
 
-# Editing this README
+# Enable Apache modules
+RUN a2enmod rewrite
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+# Set working directory
+WORKDIR /var/www/html
 
-## Suggestions for a good README
+# Configure Apache
+RUN sed -i "s/DocumentRoot \/var\/www\/html/DocumentRoot \/var\/www\/html/" /etc/apache2/sites-available/000-default.conf
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+# Configure PHP
+RUN mv "$PHP_INI_DIR/php.ini-development" "$PHP_INI_DIR/php.ini"
+```
 
-## Name
-Choose a self-explaining name for your project.
+### docker-compose.yml
+```yaml
+version: "3.8"
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+services:
+  webserver:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      - db
+    environment:
+      - APACHE_DOCUMENT_ROOT=/var/www/html
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+  db:
+    image: mysql:8.2
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: portfolio
+      MYSQL_USER: portfolio_user
+      MYSQL_PASSWORD: portfolio_pass
+    volumes:
+      - mysql_data:/var/lib/mysql
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+volumes:
+  mysql_data:
+```
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+## Setup Instructions
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+1. Create a new directory for your project:
+   ```bash
+   mkdir my-lamp-project
+   cd my-lamp-project
+   ```
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+2. Create the configuration files:
+   - Create `Dockerfile` and paste the Dockerfile content above
+   - Create `docker-compose.yml` and paste the docker-compose content above
+   - Create a test `index.php` file:
+     ```php
+     <?php
+     phpinfo();
+     ?>
+     ```
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+3. Build and start the containers:
+   ```bash
+   docker-compose up -d --build
+   ```
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+## Accessing the Services
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+- Web Server: http://localhost:8080
+- MySQL Server: localhost:3307
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+### Database Credentials
+- Database: portfolio
+- Username: portfolio_user
+- Password: portfolio_pass
+- Root Password: rootpassword
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+## Common Tasks
 
-## License
-For open source projects, say how it is licensed.
+### Stopping the Stack
+```bash
+docker-compose down
+```
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+### Viewing Logs
+```bash
+docker-compose logs -f
+```
+
+### Accessing MySQL CLI
+```bash
+docker-compose exec db mysql -u portfolio_user -pportfolio_pass portfolio
+```
+
+### Restarting Services
+```bash
+docker-compose restart
+```
+
+## Development
+
+Place your PHP files in the project directory. They will be automatically available through the web server.
+
+## Troubleshooting
+
+### Port Conflicts
+If you see errors about ports being in use, you may need to:
+1. Stop any local Apache service: `sudo service apache2 stop`
+2. Stop any local MySQL service: `sudo service mysql stop`
+3. Or modify the ports in docker-compose.yml to use different port numbers
+
+### Permission Issues
+If you encounter permission issues with file creation:
+```bash
+sudo chown -R $USER:$USER .
+```
+
+## Security Notes
+
+This configuration is designed for development. For production:
+- Change all default passwords
+- Disable PHP info display
+- Configure proper PHP error reporting
+- Set up SSL/TLS
+- Implement proper security measures
+
+## Additional Configuration
+
+### PHP Configuration
+The default PHP configuration is development-oriented. For custom PHP settings, modify the php.ini file in the container or mount a custom php.ini file.
+
+### Apache Configuration
+For custom Apache configurations, you can modify the 000-default.conf file or add new configuration files to the Apache sites-available directory.
+
+### MySQL Configuration
+For custom MySQL configurations, you can add a custom my.cnf file through Docker volumes.
+
+
+## ⚠️ Development Notice
+This configuration is intended for local development and learning purposes only. Do not use these configurations or credentials in a production environment.
