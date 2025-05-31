@@ -192,3 +192,6 @@ For custom Apache configurations, you can modify the 000-default.conf file or ad
 ### MySQL Configuration
 For custom MySQL configurations, you can add a custom my.cnf file through Docker volumes.
 
+
+## ⚠️ Development Notice
+This configuration is intended for local development and learning purposes only. Do not use these configurations or credentials in a production environment.
