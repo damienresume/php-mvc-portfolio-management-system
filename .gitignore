@@ -1,0 +1,58 @@
+# Docker environment files
+.env
+*.env
+
+# Docker volumes and data
+mysql_data/
+data/
+/data
+
+# IDE and editor files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Dependency directories
+vendor/
+node_modules/
+
+# Logs
+*.log
+logs/
+log/
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# PHP files
+*.phar
+/vendor/
+composer.phar
+
+# Security-sensitive files
+*config.php
+*credentials*
+*.pem
+*.key
+*.cert
+*.password*
+*.secret*
+
+# Docker runtime files
+.docker/
+docker-compose.override.yml
+
+# Cache and temporary files
+*.cache
+*.tmp
+temp/
+tmp/
+cache/
