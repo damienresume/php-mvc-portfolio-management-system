@@ -1,7 +1,5 @@
 <?php
 
-require "functions.php";
-
 $heading = 'Contact Me';
 
-require "views/contact.view.php";
+require __DIR__ . "/../views/contact.view.php";

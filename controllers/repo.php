@@ -1,7 +1,5 @@
 <?php
 
-require "functions.php";
-
 $heading = 'Repositories';
 
-require "views/repo.view.php";
+require __DIR__ . "/../views/repo.view.php";

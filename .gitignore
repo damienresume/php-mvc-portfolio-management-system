@@ -1,3 +1,26 @@
+# Environment variables
+.env
+
+# Dependency directories
+/vendor/
+
+# IDE files
+.idea/
+.vscode/
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Logs
+/logs/
+*.log
+
+# Temporary files
+/tmp/
+*.tmp
+*.swp
+
 # Docker environment files
 .env
 *.env
@@ -38,7 +61,11 @@ Thumbs.db
 composer.phar
 
 # Security-sensitive files
-*config.php
+# Configuration files (but allow version-controlled configs)
+*config*.php
+!config/environment.php
+!config/routes.php
+!config/app.php
 *credentials*
 *.pem
 *.key

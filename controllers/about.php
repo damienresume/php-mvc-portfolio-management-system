@@ -1,7 +1,5 @@
 <?php
 
-require "functions.php";
-
 $heading = 'About';
 
-require "views/about.view.php";
+require __DIR__ . "/../views/about.view.php";
