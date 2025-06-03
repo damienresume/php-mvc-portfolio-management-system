@@ -116,12 +116,31 @@ class Router
     {
         http_response_code(404);
         
-        $notFoundPath = $this->appRoot . '/controllers/404.php';
+        $notFoundPath = $this->appRoot . '/views/404.php';
         if (file_exists($notFoundPath)) {
             require $notFoundPath;
         } else {
             echo '<h1>404 - Page Not Found</h1>';
             echo '<p>The page you requested could not be found.</p>';
+            echo '<p><a href="/">Return to home page</a></p>';
+        }
+    }
+
+    /**
+     * Handle 403 Unauthorized errors
+     * 
+     * @return void
+     */
+    public function handleNotAuthorized(): void 
+    {
+        http_response_code(403);
+        
+        $notAuthorizedPath = $this->appRoot . '/views/403.php';
+        if (file_exists($notAuthorizedPath)) {
+            require $notAuthorizedPath;
+        } else {
+            echo '<h1>403 - Unauthorized</h1>';
+            echo '<p>You are not authorized to view this page.</p>';
             echo '<p><a href="/">Return to home page</a></p>';
         }
     }

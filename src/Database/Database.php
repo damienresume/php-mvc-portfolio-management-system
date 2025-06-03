@@ -124,6 +124,7 @@ class Database
             $port = $this->config['port'] ?? 3306; // Default MySQL port
             $dbname = $this->config['dbname'];
             $charset = $this->config['charset'] ?? 'utf8mb4'; // Full Unicode support
+            
             // Construct the DSN with all connection parameters
             $dsn = "mysql:host=$host;port=$port;dbname=$dbname;charset=$charset";
             
@@ -209,18 +210,50 @@ class Database
             $stmt = $this->connect()->prepare($sql);
         
             // Execute the prepared statement with parameters
-            // Parameter binding prevents SQL injection by separating
-            // the SQL code from the data being inserted
             $stmt->execute($params);
             
             // Return the query results
-            // For SELECT: Returns rows as associative arrays
-            // For INSERT/UPDATE/DELETE: Returns empty array
             return $stmt->fetchAll();
             
         } catch (PDOException $e) {
-            // ERROR HANDLING: Convert PDO exception to a more generic one
-            // This hides implementation details from higher application layers
+            throw new RuntimeException("Database error: " . $e->getMessage());
+        }
+    }
+
+    /**
+     * Execute an SQL statement and return a single record
+     * 
+     * This method is useful for queries that should return only one record,
+     * such as selecting by primary key or unique identifier.
+     * 
+     * Example usage:
+     * // Get a single user by ID
+     * $user = $db->queryOne("SELECT * FROM users WHERE id = ?", [5]);
+     * 
+     * // Get user by unique email
+     * $user = $db->queryOne(
+     *     "SELECT * FROM users WHERE email = ?",
+     *     ['john@example.com']
+     * );
+     * ```
+     * 
+     * @param string $sql The SQL statement to execute
+     * @param array<string|int, mixed> $params Parameters to bind to the statement
+     * @return array<string, mixed>|null The first record found or null if no records
+     * @throws RuntimeException If execution fails
+     */
+    public function queryOne(string $sql, array $params = []): ?array
+    {
+        try {
+            $stmt = $this->connect()->prepare($sql);
+            $stmt->execute($params);
+            
+            $result = $stmt->fetch();
+            
+            // Return null if no record found, otherwise return the record
+            return $result === false ? null : $result;
+            
+        } catch (PDOException $e) {
             throw new RuntimeException("Database error: " . $e->getMessage());
         }
     }

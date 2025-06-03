@@ -1,0 +1,68 @@
+<?php require("partials/head.php"); ?>
+<?php require("partials/nav.php"); ?>
+<?php require("partials/banner.php"); ?>
+
+<main>
+    <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+        <?php if (isset($_SESSION['success'])): ?>
+            <div class="rounded-md bg-green-50 p-4 mb-6">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <!-- Heroicon name: mini/check-circle -->
+                        <svg class="h-5 w-5 text-green-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
+                        </svg>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm font-medium text-green-800">
+                            <?= htmlspecialchars($_SESSION['success']) ?>
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <?php unset($_SESSION['success']); ?>
+        <?php endif; ?>
+
+        <div class="bg-white shadow overflow-hidden sm:rounded-md">
+            <ul role="list" class="divide-y divide-gray-200">
+            <?php foreach($repos as $repo): ?>
+                <li>
+                    <a href="/repo?id=<?= $repo['id'] ?>" class="block hover:bg-gray-50">
+                        <div class="px-4 py-4 sm:px-6">
+                            <div class="flex items-center justify-between">
+                                <div class="flex-1 min-w-0">
+                                    <h3 class="text-base font-medium text-indigo-600 truncate">
+                                        <?= htmlspecialchars($repo['title']) ?>
+                                    </h3>
+                                    <p class="mt-1 text-sm text-gray-600 line-clamp-2">
+                                        <?= htmlspecialchars($repo['desc']) ?>
+                                    </p>
+                                    <div class="mt-2 flex items-center text-sm text-gray-500">
+                                        <svg class="mr-1.5 h-5 w-5 flex-shrink-0 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                            <path fill-rule="evenodd" d="M6.28 5.22a.75.75 0 010 1.06L2.56 10l3.72 3.72a.75.75 0 01-1.06 1.06L.97 10.53a.75.75 0 010-1.06l4.25-4.25a.75.75 0 011.06 0zm7.44 0a.75.75 0 011.06 0l4.25 4.25a.75.75 0 010 1.06l-4.25 4.25a.75.75 0 01-1.06-1.06L17.44 10l-3.72-3.72a.75.75 0 010-1.06zM11.377 2.011a.75.75 0 01.612.867l-2.5 14.5a.75.75 0 01-1.478-.255l2.5-14.5a.75.75 0 01.866-.612z" clip-rule="evenodd" />
+                                        </svg>
+                                        <a href="<?= htmlspecialchars($repo['link']) ?>" 
+                                           class="text-indigo-600 hover:text-indigo-900"
+                                           target="_blank">
+                                            View Repository
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </li>
+            <?php endforeach; ?>
+            </ul>
+        </div>
+        
+        <div class="mt-6">
+            <a href="/repos/create" 
+               class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                Create Repository
+            </a>
+        </div>
+    </div>
+</main>
+
+<?php require("partials/footer.php"); ?>

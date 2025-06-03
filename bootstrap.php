@@ -106,56 +106,12 @@ foreach ($config['security']['headers'] as $header => $value) {
  */
 
 /**
- * Load Utility Functions
+ * Load Utility Functions and Autoloader
  * 
- * Imports helper functions that provide common utility operations used throughout
- * the application. These are typically simple, standalone functions that don't
- * warrant full classes.
- * 
+ * Imports helper functions and the PSR-4 class autoloader.
+ * Must be loaded before any class instantiation.
  */
 require APP_ROOT . '/helpers.php';
-
-/**
- * Set up Autoloading System
- * 
- * Registers a function that PHP calls when it encounters an undefined class.
- * This function automatically loads the appropriate class file based on the
- * namespace and class name, eliminating the need for manual require statements.
- * 
- * AUTOLOADING MECHANISM:
- * 1. When PHP encounters an undefined class, it calls all registered autoloaders
- * 2. Our autoloader converts the class namespace to a file path
- * 3. If the file exists, it's loaded, making the class available
- * 
- * Example:
- * - Using class: new \App\Database\Database()
- * - Autoloader looks for: /src/Database/Database.php
- * 
- * NAMING CONVENTION:
- * This autoloader implements a PSR-4 style naming convention where:
- * - Namespace \App maps to the /src directory
- * - Each namespace segment maps to a directory
- * - Class name maps to a file with the same name plus .php extension
- * 
- * BEST PRACTICE:
- * - One class per file
- * - Filename matches the class name exactly (case-sensitive)
- * - Directory structure mirrors namespace structure
- */
-spl_autoload_register(function ($className) {
-    // Convert namespace separators (\) to directory separators (/ or \)
-    $className = str_replace('\\', DIRECTORY_SEPARATOR, $className);
-    // Remove the "App\" namespace prefix to match our directory structure
-    // This maps the \App namespace to the /src directory
-    $className = str_replace('App' . DIRECTORY_SEPARATOR, '', $className);
-    // Build the complete file path
-    $file = APP_ROOT . '/src/' . $className . '.php';
-    // Load the file if it exists
-    // This prevents errors when trying to autoload classes not in our project
-    if (file_exists($file)) {
-        require $file;
-    }
-});
 /**
  * SECTION: DATABASE CONNECTION SETUP
  * 

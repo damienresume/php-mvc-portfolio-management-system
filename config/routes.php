@@ -9,7 +9,9 @@
 return [
     '/'        => 'controllers/index.php',
     '/about'   => 'controllers/about.php',
+    '/repos'   => 'controllers/repos.php',
     '/repo'    => 'controllers/repo.php',
+    '/repos/create' => 'controllers/repo-create.php',
     '/contact' => 'controllers/contact.php'
 ];
 
