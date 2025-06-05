@@ -38,13 +38,40 @@ class Router
      * Constructor
      * 
      * @param string $appRoot Application root directory
-     * @param array<string, string> $routes Routes configuration
+     * @param array<string, string> $routes Routes configuration (optional)
      */
-    public function __construct(string $appRoot, array $routes) 
+    public function __construct(string $appRoot, array $routes = []) 
     {
         $this->appRoot = $appRoot;
         $this->routes = $routes;
         $this->currentUri = $this->resolveUri();
+    }
+    
+    /**
+     * Load routes from configuration file
+     * 
+     * Provides a fluent interface for loading routes from external files.
+     * Can be chained with other methods for cleaner initialization.
+     *
+     * @param string $path Path to routes configuration file
+     * @return self Fluent interface
+     * @throws RuntimeException If routes file is not found or invalid
+     */
+    public function loadRoutes(string $path): self
+    {
+        if (!file_exists($path)) {
+            throw new RuntimeException("Routes configuration file not found: {$path}");
+        }
+        
+        $routes = require $path;
+        
+        if (!is_array($routes)) {
+            throw new RuntimeException('Routes configuration must return an array');
+        }
+        
+        $this->routes = array_merge($this->routes, $routes);
+        
+        return $this;
     }
     
     /**
@@ -54,6 +81,11 @@ class Router
      */
     private function resolveUri(): string 
     {
+        // Handle CLI mode or missing REQUEST_URI
+        if (!isset($_SERVER['REQUEST_URI'])) {
+            return '/';
+        }
+        
         $uri = parse_url($_SERVER['REQUEST_URI'])['path'] ?? '/';
         $uri = rtrim($uri, '/');
         return empty($uri) ? '/' : $uri;

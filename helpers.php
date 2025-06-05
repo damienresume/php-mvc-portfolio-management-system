@@ -38,7 +38,7 @@ function urlIs($value) {
  * PSR-4 Class Autoloader
  * 
  * Automatically loads class files based on their namespace and class name.
- * Follows PSR-4 autoloading standard where namespace \App maps to /src directory.
+ * Follows PSR-4 autoloading standard where namespace \App maps to /Core directory.
  * 
  * @param string $className Fully qualified class name
  */
@@ -50,7 +50,7 @@ spl_autoload_register(function ($className) {
     $className = str_replace('App' . DIRECTORY_SEPARATOR, '', $className);
     
     // Build the complete file path
-    $file = APP_ROOT . '/src/' . $className . '.php';
+    $file = APP_ROOT . '/Core/' . $className . '.php';
     
     // Load the file if it exists
     if (file_exists($file)) {
@@ -79,4 +79,20 @@ function abort($code = 404)
     http_response_code($code);
     require "views/{$code}.php";
     die();
+}
+
+/**
+ * Global Database Function
+ * 
+ * Provides global access to the database connection instance.
+ * This function is defined here to ensure it's available throughout
+ * the application for backward compatibility.
+ * 
+ * @return \App\Database\Database The database connection handler
+ */
+if (!function_exists('db')) {
+    function db(): \App\Database\Database {
+        global $db;
+        return $db;
+    }
 }

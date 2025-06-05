@@ -1,6 +1,6 @@
-<?php require("partials/head.php"); ?> 
-<?php require("partials/nav.php"); ?> 
-<?php require("partials/banner.php"); ?> 
+<?php require(__DIR__ . "/../partials/head.php"); ?> 
+<?php require(__DIR__ . "/../partials/nav.php"); ?> 
+<?php require(__DIR__ . "/../partials/banner.php"); ?>
 
 <main>
     <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
@@ -25,7 +25,7 @@
                                 <input type="text" 
                                        name="title" 
                                        id="title" 
-                                       value="<?= isset($_POST['title']) ? htmlspecialchars($_POST['title']) : '' ?>"
+                                       value="<?= isset($sanitizedData['title']) ? htmlspecialchars($sanitizedData['title']) : '' ?>"
                                        class="block w-full rounded-lg border <?= isset($errors['title']) ? 'border-red-300' : 'border-gray-300' ?> px-3 py-2 text-gray-900 shadow-sm placeholder:text-gray-400 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                                        placeholder="e.g Your title goes here">
                                 <?php if (isset($errors['title'])): ?>
@@ -35,14 +35,14 @@
                         </div>
 
                         <div class="sm:col-span-4">
-                            <label for="link" class="block text-sm font-medium text-gray-900">Repository Link</label>
+                            <label for="link" class="block text-sm font-medium text-gray-900">Project Link</label>
                             <div class="mt-2">
                                 <input type="text" 
                                        name="link" 
                                        id="link" 
-                                       value="<?= isset($_POST['link']) ? htmlspecialchars($_POST['link']) : '' ?>"
+                                       value="<?= isset($sanitizedData['link']) ? htmlspecialchars($sanitizedData['link']) : '' ?>"
                                        class="block w-full rounded-lg border <?= isset($errors['link']) ? 'border-red-300' : 'border-gray-300' ?> px-3 py-2 text-gray-900 shadow-sm placeholder:text-gray-400 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 sm:text-sm"
-                                       placeholder="e.g https://gitlab.com/your-repository">
+                                       placeholder="e.g https://github.com/your-project">
                                 <?php if (isset($errors['link'])): ?>
                                     <p class="mt-2 text-sm text-red-600"><?= $errors['link'] ?></p>
                                 <?php endif; ?>
@@ -55,12 +55,12 @@
                                 <textarea name="description" 
                                           id="description" 
                                           rows="11" 
-                                          class="block w-full rounded-lg border <?= isset($errors['description']) ? 'border-red-300' : 'border-gray-300' ?> px-3 py-2 text-gray-900 shadow-sm placeholder:text-gray-400 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 sm:text-sm"><?= isset($_POST['description']) ? htmlspecialchars($_POST['description']) : '' ?></textarea>
+                                          class="block w-full rounded-lg border <?= isset($errors['description']) ? 'border-red-300' : 'border-gray-300' ?> px-3 py-2 text-gray-900 shadow-sm placeholder:text-gray-400 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 sm:text-sm"><?= isset($sanitizedData['description']) ? htmlspecialchars($sanitizedData['description']) : '' ?></textarea>
                                 <?php if (isset($errors['description'])): ?>
                                     <p class="mt-2 text-sm text-red-600"><?= $errors['description'] ?></p>
                                 <?php endif; ?>
                             </div>
-                            <p class="mt-3 text-sm text-gray-600">Write a few sentences about your repository.</p>
+                            <p class="mt-3 text-sm text-gray-600">Write a few sentences about your project.</p>
                         </div>
                     </div>
                 </div>
@@ -72,4 +72,4 @@
     </div>
 </main> 
 
-<?php require("partials/footer.php"); ?>
+<?php require(__DIR__ . "/../partials/footer.php"); ?>

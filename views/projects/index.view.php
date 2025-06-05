@@ -1,6 +1,6 @@
-<?php require("partials/head.php"); ?>
-<?php require("partials/nav.php"); ?>
-<?php require("partials/banner.php"); ?>
+<?php require(__DIR__ . "/../partials/head.php"); ?>
+<?php require(__DIR__ . "/../partials/nav.php"); ?>
+<?php require(__DIR__ . "/../partials/banner.php"); ?>
 
 <main>
     <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
@@ -25,26 +25,26 @@
 
         <div class="bg-white shadow overflow-hidden sm:rounded-md">
             <ul role="list" class="divide-y divide-gray-200">
-            <?php foreach($repos as $repo): ?>
+                        <?php foreach ($projects as $project): ?>
                 <li>
-                    <a href="/repo?id=<?= $repo['id'] ?>" class="block hover:bg-gray-50">
+                    <a href="/project?id=<?= $project['id'] ?>" class="block hover:bg-gray-50">
                         <div class="px-4 py-4 sm:px-6">
                             <div class="flex items-center justify-between">
                                 <div class="flex-1 min-w-0">
                                     <h3 class="text-base font-medium text-indigo-600 truncate">
-                                        <?= htmlspecialchars($repo['title']) ?>
+                                        <?= htmlspecialchars($project['title']) ?>
                                     </h3>
                                     <p class="mt-1 text-sm text-gray-600 line-clamp-2">
-                                        <?= htmlspecialchars($repo['desc']) ?>
+                                        <?= htmlspecialchars($project['desc']) ?>
                                     </p>
                                     <div class="mt-2 flex items-center text-sm text-gray-500">
                                         <svg class="mr-1.5 h-5 w-5 flex-shrink-0 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
                                             <path fill-rule="evenodd" d="M6.28 5.22a.75.75 0 010 1.06L2.56 10l3.72 3.72a.75.75 0 01-1.06 1.06L.97 10.53a.75.75 0 010-1.06l4.25-4.25a.75.75 0 011.06 0zm7.44 0a.75.75 0 011.06 0l4.25 4.25a.75.75 0 010 1.06l-4.25 4.25a.75.75 0 01-1.06-1.06L17.44 10l-3.72-3.72a.75.75 0 010-1.06zM11.377 2.011a.75.75 0 01.612.867l-2.5 14.5a.75.75 0 01-1.478-.255l2.5-14.5a.75.75 0 01.866-.612z" clip-rule="evenodd" />
                                         </svg>
-                                        <a href="<?= htmlspecialchars($repo['link']) ?>" 
+                                        <a href="<?= htmlspecialchars($project['link']) ?>" 
                                            class="text-indigo-600 hover:text-indigo-900"
                                            target="_blank">
-                                            View Repository
+                                            View Project
                                         </a>
                                     </div>
                                 </div>
@@ -57,12 +57,12 @@
         </div>
         
         <div class="mt-6">
-            <a href="/repos/create" 
+            <a href="/projects/create" 
                class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
-                Create Repository
+                Add Project
             </a>
         </div>
     </div>
 </main>
 
-<?php require("partials/footer.php"); ?>
+<?php require(__DIR__ . "/../partials/footer.php"); ?>

@@ -7,11 +7,11 @@
  */
 
 return [
-    '/'        => 'controllers/index.php',
-    '/about'   => 'controllers/about.php',
-    '/repos'   => 'controllers/repos.php',
-    '/repo'    => 'controllers/repo.php',
-    '/repos/create' => 'controllers/repo-create.php',
-    '/contact' => 'controllers/contact.php'
+    '/'                => 'controllers/home.php',
+    '/about'           => 'controllers/about.php',
+    '/projects'        => 'controllers/projects/index.php',
+    '/project'         => 'controllers/projects/show.php',
+    '/projects/create' => 'controllers/projects/create.php',
+    '/contact'         => 'controllers/contact.php'
 ];
 

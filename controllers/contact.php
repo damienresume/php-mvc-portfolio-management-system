@@ -1,5 +1,5 @@
 <?php
 
-$heading = 'Contact Me';
+$heading = 'Contact Us';
 
 require __DIR__ . "/../views/contact.view.php";
