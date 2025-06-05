@@ -50,4 +50,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-require __DIR__ . "/../../views/projects/create.view.php";
+view('projects/create', [
+    'heading' => $heading,
+    'errors' => $errors,
+    'sanitizedData' => $sanitizedData
+]);

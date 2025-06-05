@@ -31,7 +31,14 @@ function dd($value) {
  * @return bool True if URLs match
  */
 function urlIs($value) {
-    return $_SERVER['REQUEST_URI'] === $value;
+    // Parse the URL to get just the path component, removing query strings
+    $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+    
+    // Normalize both paths by removing trailing slashes (except for root)
+    $currentPath = rtrim($currentPath, '/') ?: '/';
+    $value = rtrim($value, '/') ?: '/';
+    
+    return $currentPath === $value;
 }
 
 /**
@@ -69,16 +76,32 @@ function authorize(bool $condition, int $status = 403): void
 {
     if (!$condition) {
         http_response_code($status);
-        require __DIR__ . "/views/403.view.php";
+        require base_path('views/403.view.php');
         exit();
     }
 }
 
-function abort($code = 404)
+/**
+ * Abort with HTTP error code and display error page
+ * 
+ * @param int $code HTTP status code (default: 404)
+ * @return never
+ */
+function abort(int $code = 404): never
 {
     http_response_code($code);
-    require "views/{$code}.php";
-    die();
+    
+    $errorViewPath = base_path("views/{$code}.view.php");
+    
+    if (file_exists($errorViewPath)) {
+        require $errorViewPath;
+    } else {
+        // Fallback error page
+        echo "<h1>{$code} - Error</h1>";
+        echo "<p>The page you requested could not be found.</p>";
+    }
+    
+    exit();
 }
 
 /**
@@ -94,5 +117,44 @@ if (!function_exists('db')) {
     function db(): \App\Database\Database {
         global $db;
         return $db;
+    }
+}
+
+/**
+ * Get absolute path from application root
+ *
+ * @param string $path Relative path from application root
+ * @return string Absolute path
+ */
+function base_path(string $path = ''): string
+{
+    return APP_ROOT . ($path ? '/' . ltrim($path, '/') : '');
+}
+
+/**
+ * Load and render a view file with optional data
+ *
+ * @param string $path Path to view file (relative to views directory)
+ * @param array $attributes Associative array of variables to extract into view scope
+ * @return void
+ */
+function view(string $path, array $attributes = []): void
+{
+    // Extract attributes into local scope for the view
+    extract($attributes);
+    
+    // Build the full path to the view file
+    $viewPath = base_path('views/' . ltrim($path, '/'));
+    
+    // Add .view.php extension if not present
+    if (!str_ends_with($viewPath, '.php')) {
+        $viewPath .= '.view.php';
+    }
+    
+    // Load the view file if it exists
+    if (file_exists($viewPath)) {
+        require $viewPath;
+    } else {
+        throw new RuntimeException("View file not found: {$viewPath}");
     }
 }

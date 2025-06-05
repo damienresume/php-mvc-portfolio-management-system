@@ -87,6 +87,7 @@ class Router
         }
         
         $uri = parse_url($_SERVER['REQUEST_URI'])['path'] ?? '/';
+        // Normalize by removing trailing slashes (except for root)
         $uri = rtrim($uri, '/');
         return empty($uri) ? '/' : $uri;
     }

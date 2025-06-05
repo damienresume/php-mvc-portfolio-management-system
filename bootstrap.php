@@ -14,8 +14,13 @@ declare(strict_types=1);
 
 /**
  * Define the application root directory
+ * 
+ * If APP_ROOT is not already defined by the public front controller,
+ * we'll define it here for backward compatibility (direct access).
  */
-define('APP_ROOT', __DIR__);
+if (!defined('APP_ROOT')) {
+    define('APP_ROOT', __DIR__);
+}
 
 /**
  * Load utility functions and autoloader

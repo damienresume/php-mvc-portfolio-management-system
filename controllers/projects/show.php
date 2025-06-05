@@ -10,9 +10,7 @@ $id = isset($_GET['id']) ? (int) $_GET['id'] : null;
 
 // Check if ID exists and is valid
 if ($id === null || $id <= 0) {
-    http_response_code(404);
-    require __DIR__ . "/../../views/404.view.php";
-    exit();
+    abort(404);
 }
 
 // Get the project using named parameter
@@ -23,12 +21,13 @@ $project = db()->queryOne(
 
 // Check if project exists
 if (empty($project)) {
-    http_response_code(404);
-    require __DIR__ . "/../../views/404.view.php";
-    exit();
+    abort(404);
 }
 
 // Authorization check: verify project ownership
 authorize($project['user_id'] === CURRENT_USER_ID);
 
-require __DIR__ . "/../../views/projects/show.view.php";
+view('projects/show', [
+    'heading' => 'Project',
+    'project' => $project
+]);
