@@ -1,7 +1,5 @@
 <?php
 
-$heading = 'Project';
-
 // TODO: This would come from your authentication system
 const CURRENT_USER_ID = 1;
 

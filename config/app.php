@@ -2,15 +2,27 @@
 declare(strict_types=1);
 
 /**
- * Environment Configuration
+ * Application Configuration
  * 
- * This file loads environment-specific settings from .env file
- * and provides configuration for the application.
+ * This file provides organized configuration settings:
+ * 
+ * 1. Environment Loading
+ * 2. Environment Detection
+ * 3. Core Application Settings
+ * 4. Database Configuration
+ * 5. Server Configuration
+ * 6. Security Configuration
  * 
  * SECURITY NOTE:
- * Sensitive credentials are loaded from environment variables,
- * never stored directly in this file.
+ * - All sensitive credentials MUST be loaded from environment variables
+ * - No fallback values for credentials (forces proper .env configuration)
+ * - Application will fail securely if required environment variables are missing
+ * - Never commit actual credentials to version control
  */
+
+// =====================================================
+// ENVIRONMENT LOADING
+// =====================================================
 
 // Load environment variables from .env file if it exists
 if (file_exists(APP_ROOT . '/.env')) {
@@ -23,23 +35,33 @@ if (file_exists(APP_ROOT . '/.env')) {
     }
 }
 
+// =====================================================
+// ENVIRONMENT DETECTION
+// =====================================================
+
 // Environment type
 $env = $_ENV['APP_ENV'] ?? 'development';
 
 return [
+    // =====================================================
+    // CORE APPLICATION SETTINGS
+    // =====================================================
     // Environment settings
     'environment' => $env,
     'display_errors' => filter_var($_ENV['APP_DEBUG'] ?? true, FILTER_VALIDATE_BOOLEAN),
     'log_errors' => true,
     
-    // Database configuration using environment variables
+    // =====================================================
+    // DATABASE CONFIGURATION
+    // =====================================================
+    
     'database' => [
         'host' => $_ENV['DB_HOST'] ?? 'localhost',
         'port' => (int)($_ENV['DB_PORT'] ?? 3306),
-        'dbname' => $_ENV['DB_NAME'] ?? 'portfolio',
+        'dbname' => $_ENV['DB_NAME'] ?? throw new RuntimeException('DB_NAME environment variable is required'),
         'charset' => $_ENV['DB_CHARSET'] ?? 'utf8mb4',
-        'username' => $_ENV['DB_USER'] ?? '',
-        'password' => $_ENV['DB_PASS'] ?? '',
+        'username' => $_ENV['DB_USER'] ?? throw new RuntimeException('DB_USER environment variable is required'),
+        'password' => $_ENV['DB_PASS'] ?? throw new RuntimeException('DB_PASS environment variable is required'),
         'options' => [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
@@ -51,14 +73,20 @@ return [
         'retry_delay' => (int)($_ENV['DB_RETRY_DELAY'] ?? 2),
     ],
     
-    // Web server configuration
+    // =====================================================
+    // SERVER CONFIGURATION
+    // =====================================================
+    
     'server' => [
         'memory_limit' => $_ENV['PHP_MEMORY_LIMIT'] ?? '256M',
         'document_root' => $_ENV['APACHE_DOCUMENT_ROOT'] ?? '/var/www/html',
         'port' => (int)($_ENV['APACHE_PORT'] ?? 8080),
     ],
     
-    // Security settings
+    // =====================================================
+    // SECURITY CONFIGURATION
+    // =====================================================
+    
     'security' => [
         'headers' => [
             'X-Content-Type-Options' => 'nosniff',

@@ -1,30 +1,32 @@
 <?php
 declare(strict_types=1);
 
-namespace App\Error;
+namespace Core\Error;
 
 use Throwable;
 
 /**
  * ErrorHandler Class
- * Handles application errors and exceptions
+ * 
+ * Handles application errors and exceptions with organized structure:
+ * 
+ * 1. Properties and Constructor
+ * 2. Public Interface Methods
+ * 3. Error Display Logic
+ * 4. Error Logging
  * 
  * @package App\Error
  */
 class ErrorHandler 
 {
-    /**
-     * Display errors flag
-     * 
-     * @var bool
-     */
+    // =====================================================
+    // PROPERTIES AND CONSTRUCTOR
+    // =====================================================
+    
+    /** @var bool Display errors flag */
     private bool $displayErrors;
     
-    /**
-     * Environment name
-     * 
-     * @var string
-     */
+    /** @var string Environment name */
     private string $environment;
     
     /**
@@ -37,6 +39,10 @@ class ErrorHandler
         $this->displayErrors = $config['display_errors'] ?? false;
         $this->environment = $config['environment'] ?? 'production';
     }
+    
+    // =====================================================
+    // PUBLIC INTERFACE METHODS
+    // =====================================================
     
     /**
      * Handle an exception
@@ -57,15 +63,18 @@ class ErrorHandler
     }
     
     /**
-     * Log an error to the error log
+     * Register the error handler
      * 
-     * @param Throwable $e The exception to log
      * @return void
      */
-    private function logError(Throwable $e): void 
+    public function register(): void 
     {
-        error_log("Error: {$e->getMessage()} in {$e->getFile()} on line {$e->getLine()}");
+        set_exception_handler([$this, 'handleException']);
     }
+    
+    // =====================================================
+    // ERROR DISPLAY LOGIC
+    // =====================================================
     
     /**
      * Display an appropriate error page
@@ -93,14 +102,19 @@ class ErrorHandler
         }
     }
     
+    // =====================================================
+    // ERROR LOGGING
+    // =====================================================
+    
     /**
-     * Register the error handler
+     * Log an error to the error log
      * 
+     * @param Throwable $e The exception to log
      * @return void
      */
-    public function register(): void 
+    private function logError(Throwable $e): void 
     {
-        set_exception_handler([$this, 'handleException']);
+        error_log("Error: {$e->getMessage()} in {$e->getFile()} on line {$e->getLine()}");
     }
 }
 

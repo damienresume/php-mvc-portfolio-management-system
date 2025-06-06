@@ -1,19 +1,27 @@
 <?php
 declare(strict_types=1);
 
-namespace App\Validation;
+namespace Core\Validation;
 
 /**
  * Validator Class
  * 
- * Provides validation methods for form data and user input.
- * Supports string validation, URL validation, and composite validations.
+ * Provides validation methods organized by functionality:
+ * 
+ * 1. Basic Field Validators
+ * 2. Composite Entity Validators
+ * 
+ * Supports string validation, email validation, URL validation,
+ * and composite validations for complex data structures.
  * 
  * @author Damien Lawson
  * @version 1.0.0
  */
 class Validator
 {
+    // =====================================================
+    // BASIC FIELD VALIDATORS
+    // =====================================================
     /**
      * Validate a string field with length constraints
      * 
@@ -90,6 +98,10 @@ class Validator
         
         return [];
     }
+    
+    // =====================================================
+    // COMPOSITE ENTITY VALIDATORS
+    // =====================================================
     
     /**
      * Validate project data

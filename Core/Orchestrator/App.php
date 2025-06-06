@@ -1,71 +1,51 @@
 <?php
 declare(strict_types=1);
 
-namespace App\Application;
+namespace Core\Orchestrator;
 
-use App\Database\Database;
-use App\Error\ErrorHandler;
-use App\Router\Router;
+use Core\Database\Database;
+use Core\Error\ErrorHandler;
+use Core\Router\Router;
 use RuntimeException;
 
 /**
- * Application Class
+ * App Class
  * 
- * Main application class that initializes and bootstraps the application.
- * Handles environment setup, configuration, error handling, database initialization,
- * and request dispatching.
+ * Main application orchestrator that initializes and bootstraps the application.
+ * This class is organized into logical sections:
  * 
- * This class wraps the comprehensive bootstrap logic in an object-oriented structure
- * while maintaining all existing functionality and features.
+ * 1. Properties and Constructor
+ * 2. Public Interface Methods
+ * 3. Core System Initialization
+ * 4. Component Initialization
+ * 5. Error Handling
+ * 6. Getter Methods
  *
- * @package App\Application
+ * @package Core\Orchestrator
  * @author Damien Lawson
  * @version 2.0.0
  */
-class Application
+class App
 {
-    /**
-     * Application configuration
-     *
-     * @var array
-     */
+    // =====================================================
+    // PROPERTIES AND CONSTRUCTOR
+    // =====================================================
+    
+    /** @var array Application configuration */
     protected array $config = [];
     
-    /**
-     * Application root directory
-     *
-     * @var string
-     */
+    /** @var string Application root directory */
     protected string $appRoot;
     
-    /**
-     * Database instance
-     *
-     * @var Database
-     */
+    /** @var Database Database instance */
     protected Database $database;
     
-    /**
-     * Router instance
-     *
-     * @var Router
-     */
+    /** @var Router Router instance */
     protected Router $router;
     
-    /**
-     * Error handler instance
-     *
-     * @var ErrorHandler
-     */
+    /** @var ErrorHandler Error handler instance */
     protected ErrorHandler $errorHandler;
     
-    /**
-     * Routes configuration
-     *
-     * @var array
-     */
-    protected array $routes = [];
-
     /**
      * Application constructor
      *
@@ -78,15 +58,17 @@ class Application
         $this->appRoot = $appRoot ?: APP_ROOT;
     }
     
+    // =====================================================
+    // PUBLIC INTERFACE METHODS
+    // =====================================================
+    
     /**
      * Initialize the application with comprehensive setup
      * 
-     * This method performs all the initialization tasks that were previously
-     * handled in the procedural bootstrap file:
+     * Performs all initialization tasks in logical order:
      * - Configure error handling
-     * - Set security headers
+     * - Set security headers  
      * - Initialize database connection
-     * - Load routes
      * - Set up error handling
      * - Initialize router
      *
@@ -97,12 +79,34 @@ class Application
         $this->configureErrorHandling()
              ->setSecurityHeaders()
              ->initializeDatabase()
-             ->loadRoutes()
              ->initializeErrorHandler()
              ->initializeRouter();
         
         return $this;
     }
+    
+    /**
+     * Run the application
+     * 
+     * Dispatches the current HTTP request to the appropriate controller
+     * and handles any exceptions that occur during processing.
+     *
+     * @return void
+     */
+    public function run(): void
+    {
+        try {
+            // Dispatch the current HTTP request
+            $this->router->dispatch();
+            
+        } catch (\Throwable $e) {
+            $this->handleException($e);
+        }
+    }
+    
+    // =====================================================
+    // CORE SYSTEM INITIALIZATION
+    // =====================================================
     
     /**
      * Configure PHP Error Handling
@@ -121,7 +125,7 @@ class Application
         
         return $this;
     }
-
+    
     /**
      * Set HTTP security headers
      * 
@@ -140,6 +144,10 @@ class Application
         
         return $this;
     }
+    
+    // =====================================================
+    // COMPONENT INITIALIZATION
+    // =====================================================
     
     /**
      * Initialize Database Connection Handler
@@ -179,31 +187,6 @@ class Application
     }
     
     /**
-     * Load routes configuration
-     * 
-     * Imports the routing configuration that maps URLs to controller actions.
-     *
-     * @return self Fluent interface
-     * @throws RuntimeException If routes file is not found
-     */
-    protected function loadRoutes(): self
-    {
-        $routesPath = $this->appRoot . '/config/routes.php';
-        
-        if (!file_exists($routesPath)) {
-            throw new RuntimeException("Routes configuration file not found: {$routesPath}");
-        }
-        
-        $this->routes = require $routesPath;
-        
-        if (!is_array($this->routes)) {
-            throw new RuntimeException('Routes configuration must return an array');
-        }
-        
-        return $this;
-    }
-    
-    /**
      * Initialize Custom Error Handler
      * 
      * Sets up a custom error handler that catches unhandled exceptions and
@@ -226,96 +209,52 @@ class Application
     /**
      * Initialize Router
      * 
-     * Creates a Router instance with the application root and loaded routes.
+     * Creates a Router instance and loads routes from configuration.
      *
      * @return self Fluent interface
      */
     protected function initializeRouter(): self
     {
-        $this->router = new Router($this->appRoot, $this->routes);
-        
+        $this->router = new Router($this->appRoot);
+
+        // Load routes with router instance available
+        $routesPath = $this->appRoot . '/config/routes.php';
+        if (file_exists($routesPath)) {
+            $this->router->loadRoutesWithInstance($routesPath);
+        }
+
         return $this;
     }
     
-    /**
-     * Run the application
-     * 
-     * Dispatches the current HTTP request to the appropriate controller
-     * and handles any exceptions that occur during processing.
-     *
-     * @return void
-     */
-    public function run(): void
-    {
-        try {
-            // Dispatch the current HTTP request
-            $this->router->dispatch();
-            
-        } catch (\Throwable $e) {
-            $this->handleException($e);
-        }
-    }
+    // =====================================================
+    // ERROR HANDLING
+    // =====================================================
     
     /**
      * Handle uncaught exceptions
-     * 
-     * Provides comprehensive exception handling with environment-aware
-     * error display and logging.
+     *
+     * Delegates to the ErrorHandler for consistent error handling.
      *
      * @param \Throwable $e The exception to handle
      * @return void
      */
     protected function handleException(\Throwable $e): void
     {
-        // Set HTTP response code
-        http_response_code(500);
-        
-        // Log the error with context
-        error_log(sprintf(
-            "Application Error: %s in %s on line %d",
-            $e->getMessage(),
-            $e->getFile(),
-            $e->getLine()
-        ));
-        
-        // Display error based on environment
-        if ($this->config['display_errors']) {
-            $this->displayDevelopmentError($e);
+        // Delegate to the ErrorHandler for consistent error handling
+        if ($this->errorHandler) {
+            $this->errorHandler->handleException($e);
         } else {
-            $this->displayProductionError();
+            // Fallback if ErrorHandler is not available
+            http_response_code(500);
+            error_log("Application Error: {$e->getMessage()} in {$e->getFile()} on line {$e->getLine()}");
+            echo '<h1>500 - Server Error</h1>';
+            echo '<p>An unexpected error occurred.</p>';
         }
     }
     
-    /**
-     * Display detailed error information for development environment
-     *
-     * @param \Throwable $e The exception to display
-     * @return void
-     */
-    protected function displayDevelopmentError(\Throwable $e): void
-    {
-        echo '<h1>500 - Server Error</h1>';
-        echo '<p>An error occurred while processing your request.</p>';
-        echo '<pre>' . htmlspecialchars($e->getMessage()) . '</pre>';
-        echo '<p>Location: ' . htmlspecialchars($e->getFile()) . ' (line ' . $e->getLine() . ')</p>';
-        
-        if (($this->config['environment'] ?? '') === 'development') {
-            echo '<h2>Stack Trace:</h2>';
-            echo '<pre>' . htmlspecialchars($e->getTraceAsString()) . '</pre>';
-        }
-    }
-    
-    /**
-     * Display generic error page for production environment
-     *
-     * @return void
-     */
-    protected function displayProductionError(): void
-    {
-        echo '<h1>500 - Server Error</h1>';
-        echo '<p>An unexpected error occurred. Our technical team has been notified.</p>';
-        echo '<p><a href="/">Return to home page</a></p>';
-    }
+    // =====================================================
+    // GETTER METHODS
+    // =====================================================
     
     /**
      * Get the database instance

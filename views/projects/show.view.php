@@ -12,8 +12,15 @@
                 <a href="<?= htmlspecialchars($project['link']) ?>" 
                    class="text-blue-500 hover:text-blue-700" 
                    target="_blank">
-                    View Project →
+                    View Repo →
                 </a>
+
+                <form class="mt-6" method="POST">
+                    <input type="hidden" name="_method" value="DELETE">
+                    <input type="hidden" name="id" value="<?= $project['id'] ?>">
+                    <button class="text-sm text-red-500">Delete</button>
+                </form>
+
             </div>
         <?php else: ?>
             <p class="text-gray-600">Project not found.</p>
