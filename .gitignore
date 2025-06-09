@@ -81,6 +81,7 @@ composer.phar
 
 # Docker runtime files
 .docker/
+docker-compose.yml
 docker-compose.override.yml
 
 # Cache and temporary files
