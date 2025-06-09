@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Core\Orchestrator;
 
 use Core\Database\Database;
+use Core\Container\ServiceContainer;
 use Core\Error\ErrorHandler;
 use Core\Router\Router;
 use RuntimeException;
@@ -67,7 +68,8 @@ class App
      * 
      * Performs all initialization tasks in logical order:
      * - Configure error handling
-     * - Set security headers  
+     * - Set security headers
+     * - Initialize service container
      * - Initialize database connection
      * - Set up error handling
      * - Initialize router
@@ -78,6 +80,7 @@ class App
     {
         $this->configureErrorHandling()
              ->setSecurityHeaders()
+             ->initializeServiceContainer()
              ->initializeDatabase()
              ->initializeErrorHandler()
              ->initializeRouter();
@@ -160,30 +163,51 @@ class App
      */
     protected function initializeDatabase(): self
     {
-        if (!isset($this->config['database'])) {
-            throw new RuntimeException('Database configuration is required');
-        }
+        // Get database from service container
+        $this->database = ServiceContainer::get('database');
         
-        $this->database = new Database($this->config['database']);
-        
-        // Make database connection available globally for backward compatibility
-        $this->setupGlobalDatabaseFunction();
+        // Keep global reference for backward compatibility with existing db() helper
+        $GLOBALS['app_database'] = $this->database;
         
         return $this;
     }
-    
+
     /**
-     * Set up global database function for backward compatibility
+     * Initialize Service Container
      * 
-     * Maintains the existing db() helper function that provides global
-     * access to the database connection.
+     * Sets up the service container with all application services.
+     * This provides dependency injection capabilities throughout the application.
      *
-     * @return void
+     * @return self Fluent interface
      */
-    protected function setupGlobalDatabaseFunction(): void
+    protected function initializeServiceContainer(): self
     {
-        // Make database available globally using the same pattern as bootstrap.php
-        $GLOBALS['db'] = $this->database;
+        // Register database service
+        ServiceContainer::register('database', function() {
+            if (!isset($this->config['database'])) {
+                throw new RuntimeException('Database configuration is required');
+            }
+            return new Database($this->config['database']);
+        });
+        
+        // Register router service
+        ServiceContainer::register('router', function() {
+            return new Router($this->appRoot);
+        });
+        
+        // Register error handler service
+        ServiceContainer::register('error_handler', function() {
+            return new ErrorHandler([
+                'display_errors' => $this->config['display_errors'] ?? false,
+                'environment' => $this->config['environment'] ?? 'production',
+            ]);
+        });
+        
+        // Create convenient nicknames
+        ServiceContainer::nickname('db', 'database');
+        ServiceContainer::nickname('errors', 'error_handler');
+        
+        return $this;
     }
     
     /**
@@ -196,10 +220,8 @@ class App
      */
     protected function initializeErrorHandler(): self
     {
-        $this->errorHandler = new ErrorHandler([
-            'display_errors' => $this->config['display_errors'] ?? false,
-            'environment' => $this->config['environment'] ?? 'production',
-        ]);
+        // Get error handler from service container
+        $this->errorHandler = ServiceContainer::get('error_handler');
         
         $this->errorHandler->register();
         
@@ -215,7 +237,8 @@ class App
      */
     protected function initializeRouter(): self
     {
-        $this->router = new Router($this->appRoot);
+        // Get router from service container
+        $this->router = ServiceContainer::get('router');
 
         // Load routes with router instance available
         $routesPath = $this->appRoot . '/config/routes.php';
@@ -250,50 +273,6 @@ class App
             echo '<h1>500 - Server Error</h1>';
             echo '<p>An unexpected error occurred.</p>';
         }
-    }
-    
-    // =====================================================
-    // GETTER METHODS
-    // =====================================================
-    
-    /**
-     * Get the database instance
-     *
-     * @return Database
-     */
-    public function getDatabase(): Database
-    {
-        return $this->database;
-    }
-    
-    /**
-     * Get the router instance
-     *
-     * @return Router
-     */
-    public function getRouter(): Router
-    {
-        return $this->router;
-    }
-    
-    /**
-     * Get the error handler instance
-     *
-     * @return ErrorHandler
-     */
-    public function getErrorHandler(): ErrorHandler
-    {
-        return $this->errorHandler;
-    }
-    
-    /**
-     * Get application configuration
-     *
-     * @return array
-     */
-    public function getConfig(): array
-    {
-        return $this->config;
     }
 }
 

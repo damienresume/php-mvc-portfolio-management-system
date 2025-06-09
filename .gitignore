@@ -1,3 +1,9 @@
+test_container.php
+test_new_conventions.php
+test_descriptions.php
+test_service_container.php
+test_database_integration.php
+
 # Environment variables
 .env
 

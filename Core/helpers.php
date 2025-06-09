@@ -11,7 +11,8 @@ declare(strict_types=1);
  * 2. Path and File Utilities
  * 3. View and Template Helpers
  * 4. Security and Authorization
- * 5. Development and Debug Tools
+ * 5. Service Container and Dependency Injection
+ * 6. Development and Debug Tools
  */
 
 // =====================================================
@@ -21,16 +22,37 @@ declare(strict_types=1);
 /**
  * Global Database Function
  * 
- * Provides global access to the database connection instance.
- * This function is defined here to ensure it's available throughout
- * the application for backward compatibility.
+ * Provides convenient global access to the database instance with lazy loading.
+ * The Database class handles lazy loading internally - actual database connection
+ * only occurs when the first query is executed.
+ * 
+ * Usage: db()->query('SELECT * FROM users WHERE id = ?', [1])
  * 
  * @return \Core\Database\Database The database connection handler
  */
 if (!function_exists('db')) {
     function db(): \Core\Database\Database {
-        global $db;
-        return $db;
+        return $GLOBALS['app_database'];
+    }
+}
+
+/**
+ * Quick Service Access Function
+ * 
+ * Provides convenient access to services through the ServiceContainer.
+ * This is a clean shorthand for ServiceContainer::get()
+ * 
+ * Usage:
+ * - service('database')
+ * - service('db')  // using nickname
+ * - service('router')
+ * 
+ * @param string $service The service name to retrieve
+ * @return object The requested service instance
+ */
+if (!function_exists('service')) {
+    function service(string $service): object {
+        return \Core\Container\ServiceContainer::get($service);
     }
 }
 

@@ -1,6 +1,7 @@
 <?php
 
 use Core\Validation\Validator;
+use Core\Container\ServiceContainer;
 
 $errors = [];
 $sanitizedData = [];
@@ -26,8 +27,13 @@ if (!empty($errors)) {
 
 // If no errors, insert the project
 if (empty($errors)) {
+    // Get database instance from ServiceContainer
+    $database = ServiceContainer::get('database');
+    // Alternative using helper: $database = service('database');
+    // Alternative using nickname: $database = ServiceContainer::get('db');
+    
     try {
-        db()->query(
+        $database->query(
             'INSERT INTO projects (title, `desc`, link, user_id) VALUES (:title, :desc, :link, :user_id)',
             [
                 ':title'   => $sanitizedData['title'],

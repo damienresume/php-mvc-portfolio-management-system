@@ -1,5 +1,7 @@
 <?php
 
+use Core\Container\ServiceContainer;
+
 // TODO: This would come from your authentication system
 const CURRENT_USER_ID = 1;
 
@@ -11,8 +13,11 @@ if ($id === null || $id <= 0) {
     abort(404);
 }
 
+// Get database instance from ServiceContainer
+$database = ServiceContainer::get('database');
+
 // Get the project using named parameter
-$project = db()->queryOne(
+$project = $database->queryOne(
     'select * from projects where id = :id',
     [':id' => $id]
 );
