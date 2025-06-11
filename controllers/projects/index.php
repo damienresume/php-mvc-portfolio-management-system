@@ -2,10 +2,6 @@
 
 use Core\Container\ServiceContainer;
 
-// Start session if not already started
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
 
 // Get database instance from ServiceContainer
 $database = ServiceContainer::get('database');

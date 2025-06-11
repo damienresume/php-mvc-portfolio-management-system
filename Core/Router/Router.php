@@ -4,102 +4,98 @@ declare(strict_types=1);
 namespace Core\Router;
 
 use RuntimeException;
+use Core\Middleware\Auth;
+use Core\Middleware\Guest;
 
 /**
  * Router Class - URL Routing and Request Dispatching
  *
- * This class handles HTTP request routing with a clean, organized structure:
- * 
- * 1. Properties and Constructor
- * 2. Route Registration Methods
- * 3. Route Loading and Configuration
- * 4. Request Processing and Dispatch
- * 5. URI Resolution and HTTP Method Detection
- * 6. Error Handling (404, 403)
- * 7. Utility Methods
+ * Handles HTTP request routing with middleware support and method chaining.
  *
- * @package App\Router
+ * @package Core\Router
  */
 class Router 
 {
-    // =====================================================
+    // =================================================
     // PROPERTIES AND CONSTRUCTOR
-    // =====================================================
+    // =================================================
     
-    /** @var string Application root directory path */
     private string $appRoot;
-    
-    /** @var array<string, array<string, string>> Routes storage: $routes[METHOD][URI] = controller */
     private array $routes;
-    
-    /** @var string Current normalized request URI */
     private string $currentUri;
     
     /**
-     * Initialize router with app root
-     * 
-     * @param string $appRoot Application root directory path
+     * Initialize router with app root path and resolve current URI
      */
-    public function __construct(string $appRoot) 
+    public function __construct(string $appRoot)
     {
         $this->appRoot = $appRoot;
         $this->routes = [];
-        
         $this->currentUri = $this->resolveUri();
     }
     
-    // =====================================================
-    // ROUTE REGISTRATION METHODS
-    // =====================================================
-
-    /** Register GET route for data retrieval */
-    public function get(string $uri, string $controller): void
-    {
-        $this->addRoute('GET', $uri, $controller);
-    }
-    
-    /** Register POST route for data creation/submission */
-    public function post(string $uri, string $controller): void
-    {
-        $this->addRoute('POST', $uri, $controller);
-    }
-    
-    /** Register DELETE route for resource removal */
-    public function delete(string $uri, string $controller): void
-    {
-        $this->addRoute('DELETE', $uri, $controller);
-    }
-    
-    /** Register PATCH route for partial resource updates */
-    public function patch(string $uri, string $controller): void
-    {
-        $this->addRoute('PATCH', $uri, $controller);
-    }
-
-    /** Register PUT route for complete resource replacement */
-    public function put(string $uri, string $controller): void
-    {
-        $this->addRoute('PUT', $uri, $controller);
-    }
-
-    /** Store route in nested array structure for O(1) lookup */
-    private function addRoute(string $method, string $uri, string $controller): void
-    {
-        $this->routes[$method][$uri] = $controller;
-    }
-    
-    // =====================================================
-    // ROUTE LOADING AND CONFIGURATION
-    // =====================================================
+    // =================================================
+    // ROUTE REGISTRATION
+    // =================================================
     
     /**
-     * Load routes from PHP configuration file with router instance available
-     * 
-     * This allows the routes.php file to call router methods directly
-     * 
-     * @param string $path Path to PHP file that uses the router instance
-     * @return self For method chaining
-     * @throws RuntimeException If file not found
+     * Register a GET route
+     */
+    public function get(string $uri, string $controller): self
+    {
+        $this->addRoute('GET', $uri, $controller);
+        return $this;
+    }
+    
+    /**
+     * Register a POST route
+     */
+    public function post(string $uri, string $controller): self
+    {
+        $this->addRoute('POST', $uri, $controller);
+        return $this;
+    }
+    
+    /**
+     * Register a DELETE route
+     */
+    public function delete(string $uri, string $controller): self
+    {
+        $this->addRoute('DELETE', $uri, $controller);
+        return $this;
+    }
+    
+    /**
+     * Register a PATCH route
+     */
+    public function patch(string $uri, string $controller): self
+    {
+        $this->addRoute('PATCH', $uri, $controller);
+        return $this;
+    }
+
+    /**
+     * Register a PUT route
+     */
+    public function put(string $uri, string $controller): self
+    {
+        $this->addRoute('PUT', $uri, $controller);
+        return $this;
+    }
+
+    /**
+     * Store route in internal routes array with middleware support
+     */
+    private function addRoute(string $method, string $uri, string $controller): void
+    {
+        $this->routes[$method][$uri] = [
+            'controller' => $controller,
+            'middleware' => null
+        ];
+    }
+    
+    /**
+     * Load and execute routes configuration file with router instance available
      */
     public function loadRoutesWithInstance(string $path): self
     {
@@ -107,24 +103,72 @@ class Router
             throw new RuntimeException("Routes configuration file not found: {$path}");
         }
         
-        // Make router instance available to the routes file
-        // The $router variable will be accessible within the required file's scope
         $router = $this;
-        require $path; // The routes.php file can now use $router->get(), $router->post(), etc.
+        require $path;
         
         return $this;
     }
     
-    // =====================================================
-    // REQUEST PROCESSING AND DISPATCH
-    // =====================================================
+    // =================================================
+    // MIDDLEWARE SYSTEM
+    // =================================================
     
-    /** 
-     * Process current request: match route, validate controller, execute
-     * 
-     * @throws RuntimeException If controller file missing
+    /**
+     * Apply middleware to last registered route (guest/auth protection)
      */
-    public function dispatch(): void 
+    public function only(string $key): self
+    {
+        if (!in_array($key, ['guest', 'auth'])) {
+            throw new RuntimeException("Unknown middleware key: {$key}. Use 'guest' or 'auth'.");
+        }
+        
+        $lastMethod = array_key_last($this->routes);
+        $lastUri = array_key_last($this->routes[$lastMethod]);
+        $this->routes[$lastMethod][$lastUri]['middleware'] = $key;
+        
+        return $this;
+    }
+    
+    /**
+     * Check current route for middleware and execute if present
+     */
+    private function executeMiddleware(): void
+    {
+        $method = $this->getEffectiveHttpMethod();
+        $route = $this->routes[$method][$this->currentUri] ?? null;
+        
+        if (is_array($route) && !empty($route['middleware'])) {
+            $this->applyMiddleware($route['middleware']);
+        }
+    }
+    
+    /**
+     * Execute specific middleware logic using dedicated middleware classes
+     */
+    private function applyMiddleware(string $middleware): void
+    {
+        switch ($middleware) {
+            case 'guest':
+                Guest::handle();
+                break;
+                
+            case 'auth':
+                Auth::handle();
+                break;
+                
+            default:
+                throw new RuntimeException("Unknown middleware: {$middleware}");
+        }
+    }
+    
+    // =================================================
+    // REQUEST PROCESSING
+    // =================================================
+    
+    /**
+     * Main entry point: find route, apply middleware, execute controller
+     */
+    public function dispatch(): void
     {
         $controllerPath = $this->getControllerPath();
         
@@ -137,34 +181,47 @@ class Router
             throw new RuntimeException("Controller file not found: {$controllerPath}");
         }
         
+        $this->executeMiddleware();
         require $controllerPath;
     }
     
-    /** Get absolute controller path for current route, or false if not found */
-    public function getControllerPath(): string|false 
+    // =================================================
+    // ROUTE RESOLUTION
+    // =================================================
+    
+    /**
+     * Get full file path to controller for current route
+     */
+    public function getControllerPath(): string|false
     {
         if (!$this->routeExists()) {
             return false;
         }
         
         $method = $this->getEffectiveHttpMethod();
-        $controller = $this->routes[$method][$this->currentUri];
+        $route = $this->routes[$method][$this->currentUri];
+        
+        $controller = is_array($route) ? $route['controller'] : $route;
         
         return $this->appRoot . '/' . $controller;
     }
     
-    /** Check if route exists for current method + URI (O(1) lookup) */
-    public function routeExists(): bool 
+    /**
+     * Check if a route is registered for current method and URI
+     */
+    public function routeExists(): bool
     {
         $method = $this->getEffectiveHttpMethod();
         return isset($this->routes[$method][$this->currentUri]);
     }
     
-    // =====================================================
-    // URI RESOLUTION AND HTTP METHOD DETECTION
-    // =====================================================
+    // =================================================
+    // HTTP HANDLING
+    // =================================================
     
-    /** Extract and normalize URI from request (removes query params, trailing slashes) */
+    /**
+     * Extract clean URI from request (removes query params, normalizes slashes)
+     */
     private function resolveUri(): string
     {
         if (!isset($_SERVER['REQUEST_URI'])) {
@@ -178,9 +235,7 @@ class Router
     }
     
     /**
-     * Get HTTP method with spoofing support (POST + _method=DELETE/PUT/PATCH)
-     * 
-     * @return string Effective HTTP method for routing
+     * Get HTTP method with support for method spoofing via _method field
      */
     private function getEffectiveHttpMethod(): string
     {
@@ -204,53 +259,52 @@ class Router
         return $actualMethod;
     }
     
-    // =====================================================
-    // ERROR HANDLING (404, 403)
-    // =====================================================
+    // =================================================
+    // ERROR HANDLING
+    // =================================================
     
-    /** Display 404 page using the view template system */
+    /**
+     * Display 404 error page
+     */
     public function handleNotFound(): void
     {
         $this->handleHttpError(404, '404 - Page Not Found', 'The page you requested could not be found.');
     }
 
-    /** Display 403 page using the view template system */
-    public function handleNotAuthorized(): void 
+    /**
+     * Display 403 authorization error page
+     */
+    public function handleNotAuthorized(): void
     {
         $this->handleHttpError(403, '403 - Unauthorized', 'You are not authorized to view this page.');
     }
     
     /**
-     * Generic HTTP error handler with view template support
-     * 
-     * @param int $statusCode HTTP status code (404, 403, 500, etc.)
-     * @param string $title Error page title
-     * @param string $message Error message to display
-     * @return void
+     * Generic error handler with fallback for missing error views
      */
     private function handleHttpError(int $statusCode, string $title, string $message): void
     {
         http_response_code($statusCode);
         
         try {
-            // Try to load a specific view template for this error code
             view((string)$statusCode, [
                 'heading' => $title,
                 'message' => $message
             ]);
         } catch (RuntimeException $e) {
-            // Fallback to generic error page if specific template doesn't exist
             echo "<h1>{$title}</h1>";
             echo "<p>{$message}</p>";
             echo '<p><a href="/">Return to home page</a></p>';
         }
     }
     
-    // =====================================================
-    // UTILITY METHODS
-    // =====================================================
+    // =================================================
+    // UTILITIES
+    // =================================================
     
-    /** Get normalized URI for current request (useful for debugging) */
+    /**
+     * Get the current normalized URI for debugging/logging
+     */
     public function getCurrentUri(): string
     {
         return $this->currentUri;

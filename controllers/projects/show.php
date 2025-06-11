@@ -16,16 +16,11 @@ if ($id === null || $id <= 0) {
 // Get database instance from ServiceContainer
 $database = ServiceContainer::get('database');
 
-// Get the project using named parameter
-$project = $database->queryOne(
+// Get the project or fail with 404 if not found
+$project = $database->findOrFail(
     'select * from projects where id = :id',
     [':id' => $id]
 );
-
-// Check if project exists
-if (empty($project)) {
-    abort(404);
-}
 
 // Authorization check: verify project ownership
 authorize($project['user_id'] === CURRENT_USER_ID);

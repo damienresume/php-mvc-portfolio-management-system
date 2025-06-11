@@ -102,6 +102,28 @@ class Database
         }
     }
     
+    /**
+     * Execute a query and return a single record or fail with 404
+     * 
+     * This method is similar to queryOne() but automatically calls abort(404)
+     * if no record is found. It's useful for controllers where a record must exist.
+     * 
+     * @param string $query SQL query with optional placeholders (? or :name)
+     * @param array $params Array of parameter values to bind
+     * @return array The found record (never returns null)
+     * @throws never Calls abort(404) if no record found
+     */
+    public function findOrFail(string $query, array $params = []): array
+    {
+        $record = $this->queryOne($query, $params);
+        
+        if (empty($record)) {
+            abort(404);
+        }
+        
+        return $record;
+    }
+    
     // =====================================================
     // CONNECTION MANAGEMENT
     // =====================================================

@@ -19,21 +19,17 @@ $router->get('/contact', 'controllers/contact.php');
 // Project pages
 $router->get('/projects', 'controllers/projects/index.php');
 $router->get('/project', 'controllers/projects/show.php');
+$router->delete('/project', 'controllers/projects/destroy.php');
+
+$router->get('/project/edit', 'controllers/projects/edit.php');
+$router->patch('/project', 'controllers/projects/update.php');
 
 $router->get('/projects/create', 'controllers/projects/create.php');
-
 $router->post('/projects', 'controllers/projects/store.php');
-// Project deletion
-$router->delete('/project', 'controllers/projects/destroy.php');
-// =====================================================
-// FORM SUBMISSIONS (POST ROUTES)
-// =====================================================
+
 
 // Contact form submission
 $router->post('/contact', 'controllers/contact.php');
 
-
-// Future routes for updates (uncomment when implemented)
-// $router->put('/project', 'controllers/projects/update.php');
-// $router->patch('/project', 'controllers/projects/update.php');
-
+$router->get('/register', 'controllers/registration/create.php')->only('guest');
+$router->post('/register', 'controllers/registration/store.php');

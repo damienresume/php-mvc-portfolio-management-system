@@ -9,9 +9,9 @@ $sanitizedData = [];
 
 // Validate and sanitize input data using the Validator class
 $validation = Validator::validateProject([
-    'title' => $_POST['title'] ?? '',
+    'title'       => $_POST['title'] ?? '',
     'description' => $_POST['description'] ?? '',
-    'link' => $_POST['link'] ?? ''
+    'link'        => $_POST['link'] ?? ''
 ]);
 
 $errors = $validation['errors'];

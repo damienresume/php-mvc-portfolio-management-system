@@ -35,6 +35,16 @@ if (!defined('APP_ROOT')) {
 // =====================================================
 
 /**
+ * Initialize PHP Session
+ * 
+ * Start the session for the entire application. This must be done early
+ * in the bootstrap process before any output is sent to the browser.
+ */
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+/**
  * PSR-4 Class Autoloader
  * 
  * Automatically loads class files based on their namespace and class name.
