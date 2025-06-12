@@ -91,11 +91,11 @@ $db = service('database');  // Helper function
 ```php
 // Using ServiceContainer (recommended)
 $database = ServiceContainer::get('database');
-$users = $database->query('SELECT * FROM users');
+$results = $database->query('SELECT * FROM table_name');
 
 // Using helper function
 $database = service('database');
-$user = $database->queryOne('SELECT * FROM users WHERE id = ?', [$id]);
+$record = $database->queryOne('SELECT * FROM table_name WHERE id = ?', [$id]);
 ```
 
 ## Security
