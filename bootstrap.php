@@ -35,16 +35,6 @@ if (!defined('APP_ROOT')) {
 // =====================================================
 
 /**
- * Initialize PHP Session
- * 
- * Start the session for the entire application. This must be done early
- * in the bootstrap process before any output is sent to the browser.
- */
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-
-/**
  * PSR-4 Class Autoloader
  * 
  * Automatically loads class files based on their namespace and class name.
@@ -88,13 +78,20 @@ require APP_ROOT . '/Core/helpers.php';
 /**
  * Load application configuration
  * 
- * Imports environment-specific settings including:
- * - Environment type (development/staging/production)
- * - Error display and logging settings
- * - Security headers configuration
- * - Database connection parameters
+ * Must be loaded before session initialization to access session config
  */
 $config = require APP_ROOT . '/config/app.php';
+
+/**
+ * Initialize secure session using SessionManager
+ * 
+ * Uses dedicated SessionManager class with configuration from app.php
+ * This must be done after autoloader registration but before any output.
+ */
+if (session_status() === PHP_SESSION_NONE) {
+    $sessionManager = new Core\Session\SessionManager($config['security']['session']);
+    $sessionManager->start();
+}
 
 // =====================================================
 // APPLICATION INITIALIZATION

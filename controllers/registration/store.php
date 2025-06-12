@@ -2,6 +2,7 @@
 
 use Core\Validation\Validator;
 use Core\Container\ServiceContainer;
+use Core\Session\SessionManager;
 
 $errors = [];
 $sanitizedData = [];
@@ -130,6 +131,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 [$sanitizedData['email']]
             );
             
+            // SECURITY: Regenerate session ID to prevent session hijacking using SessionManager
+            $config = require APP_ROOT . '/config/app.php';
+            $sessionManager = new SessionManager($config['security']['session']);
+            $sessionManager->regenerateId(true);
+            
             // Set success message and user session data
             $_SESSION['success']         = 'Registration successful! Welcome to our platform.';
             $_SESSION['logged_in']       = true;
@@ -138,6 +144,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['user_first_name'] = $newUser['first_name'];
             $_SESSION['user_last_name']  = $newUser['last_name'];
             $_SESSION['user_email']      = $newUser['email'];
+            
+            // Log successful registration (for security monitoring)
+            error_log("New user registered: {$newUser['email']} (ID: {$newUser['id']})");
             
         } catch (Exception $e) {
             // Log the error (in production you'd use proper logging)

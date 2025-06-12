@@ -88,6 +88,19 @@ return [
     // =====================================================
     
     'security' => [
+        // Session security settings
+        'session' => [
+            'cookie_httponly' => true,        // Prevent JavaScript access to session cookie
+            'use_only_cookies' => true,       // Only use cookies for session ID
+            'cookie_secure' => filter_var($_ENV['SESSION_SECURE'] ?? false, FILTER_VALIDATE_BOOLEAN), // HTTPS only in production
+            'cookie_samesite' => 'Lax',       // CSRF protection
+            'use_strict_mode' => true,        // Reject uninitialized session IDs
+            'sid_length' => 48,               // Longer session ID for better security
+            'sid_bits_per_character' => 6,    // More characters in session ID
+            'name' => 'WEBAPP_SID',           // Generic session name
+            'gc_maxlifetime' => (int)($_ENV['SESSION_LIFETIME'] ?? 7200), // 2 hours default
+            'cookie_lifetime' => 0,           // Session cookie expires when browser closes
+        ],
         'headers' => [
             'X-Content-Type-Options' => 'nosniff',
             'X-Frame-Options' => 'SAMEORIGIN',
@@ -102,9 +115,6 @@ return [
             'secure' => filter_var($_ENV['SECURE_COOKIES'] ?? false, FILTER_VALIDATE_BOOLEAN),
             'httponly' => true,
             'samesite' => 'Lax',
-        ],
-        'session' => [
-            'secure' => filter_var($_ENV['SESSION_SECURE'] ?? false, FILTER_VALIDATE_BOOLEAN),
         ],
     ],
 ];

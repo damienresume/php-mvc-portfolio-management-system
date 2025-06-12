@@ -1,9 +1,8 @@
 <?php require("partials/head.php"); ?>
 <?php require("partials/nav.php"); ?>
-<?php require("partials/banner.php"); ?>
 
-<main>
-    <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+<main style="background-color: #141c25;">
+    <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8" style="background-color: #141c25;">
         <!-- Display success message if any -->
         <?php if (!empty($_SESSION['success'])): ?>
             <div class="mb-6 rounded-md bg-green-50 p-4 border border-green-200">
