@@ -24,7 +24,7 @@ declare(strict_types=1);
  * Define the application root directory
  * 
  * If APP_ROOT is not already defined by the public front controller,
- * we'll define it here for backward compatibility (direct access).
+ * define it here for backward compatibility (direct access).
  */
 if (!defined('APP_ROOT')) {
     define('APP_ROOT', __DIR__);
@@ -52,10 +52,17 @@ spl_autoload_register(function ($className) {
         // Remove the "Core\\" namespace prefix to match directory structure
         $className = str_replace('Core' . DIRECTORY_SEPARATOR, '', $className);
         $file = APP_ROOT . '/Core/' . $className . '.php';
-    } else {
-        // Handle other namespaces (like App) - fallback for backward compatibility
+    } elseif (str_starts_with($className, 'Http' . DIRECTORY_SEPARATOR)) {
+        // Handle Http namespace mapping to /Http directory
+        $className = str_replace('Http' . DIRECTORY_SEPARATOR, '', $className);
+        $file = APP_ROOT . '/Http/' . $className . '.php';
+    } elseif (str_starts_with($className, 'App' . DIRECTORY_SEPARATOR)) {
+        // Handle App namespace mapping to /App directory
         $className = str_replace('App' . DIRECTORY_SEPARATOR, '', $className);
-        $file = APP_ROOT . '/Core/' . $className . '.php';
+        $file = APP_ROOT . '/App/' . $className . '.php';
+    } else {
+        // Fallback for other namespaces
+        $file = APP_ROOT . '/' . $className . '.php';
     }
     
     // Load the file if it exists
@@ -108,4 +115,3 @@ if (session_status() === PHP_SESSION_NONE) {
  */
 $app = new Core\Orchestrator\App($config, APP_ROOT);
 $app->initialize()->run();
-

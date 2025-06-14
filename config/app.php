@@ -28,10 +28,18 @@ declare(strict_types=1);
 if (file_exists(APP_ROOT . '/.env')) {
     $env_lines = file(APP_ROOT . '/.env', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
     foreach ($env_lines as $line) {
-        if (strpos($line, '#') === 0 || empty($line)) continue;
-        list($name, $value) = explode('=', $line, 2);
-        $_ENV[trim($name)] = trim($value);
-        putenv(sprintf('%s=%s', trim($name), trim($value)));
+        $line = trim($line);
+        // Skip comments and empty lines
+        if (empty($line) || str_starts_with($line, '#')) continue;
+        
+        // Split on first = only
+        if (str_contains($line, '=')) {
+            [$name, $value] = explode('=', $line, 2);
+            $name = trim($name);
+            $value = trim($value);
+            $_ENV[$name] = $value;
+            putenv("$name=$value");
+        }
     }
 }
 

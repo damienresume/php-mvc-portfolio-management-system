@@ -14,8 +14,6 @@ namespace Core\Validation;
  * Supports string validation, email validation, URL validation,
  * and composite validations for complex data structures.
  * 
- * @author Damien Lawson
- * @version 1.0.0
  */
 class Validator
 {

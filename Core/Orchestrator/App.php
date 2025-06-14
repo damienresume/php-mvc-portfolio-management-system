@@ -23,8 +23,6 @@ use RuntimeException;
  * 6. Getter Methods
  *
  * @package Core\Orchestrator
- * @author Damien Lawson
- * @version 2.0.0
  */
 class App
 {

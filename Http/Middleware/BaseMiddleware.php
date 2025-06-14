@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Core\Middleware;
+namespace Http\Middleware;
 
 /**
  * Base Middleware - Shared authentication logic for all middleware

@@ -4,8 +4,8 @@ declare(strict_types=1);
 namespace Core\Router;
 
 use RuntimeException;
-use Core\Middleware\Auth;
-use Core\Middleware\Guest;
+use Http\Middleware\Auth;
+use Http\Middleware\Guest;
 
 /**
  * Router Class - URL Routing and Request Dispatching
@@ -203,7 +203,7 @@ class Router
         
         $controller = is_array($route) ? $route['controller'] : $route;
         
-        return $this->appRoot . '/' . $controller;
+        return $this->appRoot . '/Http/controllers/' . $controller;
     }
     
     /**

@@ -18,11 +18,11 @@ $errors = $validation['errors'];
 $sanitizedData = $validation['data'];
 
 if (!empty($errors)) {
-   return view('projects/create', [
-        'heading' => 'Create Project',
-        'errors' => $errors,
-        'sanitizedData' => $sanitizedData
-    ]);
+    // Store errors and data in session for PRG pattern
+    $_SESSION['errors'] = $errors;
+    $_SESSION['old'] = $_POST;
+    header('Location: /projects/create');
+    exit;
 }
 
 // If no errors, insert the project
@@ -52,8 +52,11 @@ if (empty($errors)) {
         // Log the actual error for debugging
         error_log("Failed to create project: " . $e->getMessage());
         
-        // Show user-friendly error message
-        $errors['database'] = 'Could not create project. Please try again.';
+        // Store error in session and redirect back
+        $_SESSION['errors'] = ['database' => 'Could not create project. Please try again.'];
+        $_SESSION['old'] = $_POST;
+        header('Location: /projects/create');
+        exit;
     }
 }
 
