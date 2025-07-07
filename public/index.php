@@ -18,7 +18,7 @@ declare(strict_types=1);
 
 // Determine application root directory
 // Try Docker path first, then fallback to relative path
-$dockerAppRoot = '/var/www/portfolio';
+$dockerAppRoot = '/var/www/html';
 $localAppRoot = realpath(__DIR__ . '/..');
 
 if (is_dir($dockerAppRoot) && file_exists($dockerAppRoot . '/bootstrap.php')) {
@@ -38,4 +38,3 @@ define('APP_ROOT', $appRoot);
 
 // Load the application bootstrap from the protected directory
 require APP_ROOT . '/bootstrap.php';
-
